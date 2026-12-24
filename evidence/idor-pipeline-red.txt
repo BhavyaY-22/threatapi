@@ -1,0 +1,263 @@
+##[group]Run JAVA_HOME="$JAVA_HOME_21_X64" mvn -B -ntp -f api/pom.xml verify
+^[[36;1mJAVA_HOME="$JAVA_HOME_21_X64" mvn -B -ntp -f api/pom.xml verify^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  TRIVY_VERSION: 0.77.0
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+  CONFTEST_VERSION: 0.71.1
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+  SEMGREP_RULES_SHA: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+##[endgroup]
+[INFO] Scanning for projects...
+[INFO] Loaded 25051 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -------------------------< dev.threatapi:api >--------------------------
+[INFO] Building threatapi 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25051 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ api ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 10 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ api ---
+[INFO] skip non existing resourceDirectory /home/runner/work/threatapi/threatapi/api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running dev.threatapi.TokenSecurityTest
+18:29:17.694 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.threatapi.TokenSecurityTest]: TokenSecurityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:29:17.703 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.threatapi.IntegrationTest]: IntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:29:17.793 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.threatapi.ThreatApiApplication for test class dev.threatapi.TokenSecurityTest
+18:29:18.105 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+18:29:18.108 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+18:29:18.114 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+18:29:18.747 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+18:29:18.754 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+18:29:18.770 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 28.0.4
+  API Version: 1.48
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 15982 MB
+18:29:18.808 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling docker image: testcontainers/ryuk:0.14.0. Please be patient; this may take some time but only needs to be done once.
+18:29:19.676 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Starting to pull image
+18:29:19.694 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+18:29:20.143 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling image layers:  1 pending,  1 downloaded,  0 extracted, (242 KB/? MB)
+18:29:20.153 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling image layers:  1 pending,  1 downloaded,  1 extracted, (242 KB/? MB)
+18:29:20.173 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (2 MB/2 MB)
+18:29:20.906 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pulling image layers:  0 pending,  2 downloaded,  2 extracted, (2 MB/2 MB)
+18:29:20.916 [docker-java-stream-379213951] INFO tc.testcontainers/ryuk:0.14.0 -- Pull complete. 2 layers, pulled in 1s (downloaded 2 MB at 2 MB/s)
+18:29:20.916 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Image testcontainers/ryuk:0.14.0 pull took PT2.107389523S
+18:29:20.945 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+18:29:21.005 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 9a1d2bada1178cdb015e22f0b135c92f4b30d7eb41c4cf6054fa0be017323eb9
+18:29:21.872 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.927385421S
+18:29:21.877 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+18:29:21.878 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+18:29:21.879 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+18:29:21.882 [main] INFO tc.postgres:17-alpine -- Pulling docker image: postgres:17-alpine. Please be patient; this may take some time but only needs to be done once.
+18:29:22.622 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Starting to pull image
+18:29:22.623 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+18:29:23.063 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  8 pending,  1 downloaded,  0 extracted, (1004 bytes/? MB)
+18:29:23.104 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  7 pending,  2 downloaded,  0 extracted, (63 KB/? MB)
+18:29:23.123 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  6 pending,  3 downloaded,  0 extracted, (3 MB/? MB)
+18:29:23.233 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  6 pending,  3 downloaded,  1 extracted, (3 MB/? MB)
+18:29:23.270 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  5 pending,  4 downloaded,  1 extracted, (3 MB/? MB)
+18:29:23.315 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  5 pending,  4 downloaded,  2 extracted, (3 MB/? MB)
+18:29:23.326 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  4 pending,  5 downloaded,  2 extracted, (3 MB/? MB)
+18:29:23.370 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  4 pending,  5 downloaded,  3 extracted, (5 MB/? MB)
+18:29:23.406 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  4 pending,  5 downloaded,  4 extracted, (5 MB/? MB)
+18:29:23.471 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  3 pending,  6 downloaded,  4 extracted, (26 MB/? MB)
+18:29:23.529 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  2 pending,  7 downloaded,  4 extracted, (26 MB/? MB)
+18:29:23.681 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  1 pending,  8 downloaded,  4 extracted, (98 MB/? MB)
+18:29:23.688 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  4 extracted, (98 MB/114 MB)
+18:29:27.368 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  5 extracted, (114 MB/114 MB)
+18:29:27.384 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  6 extracted, (114 MB/114 MB)
+18:29:27.394 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  7 extracted, (114 MB/114 MB)
+18:29:27.404 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  8 extracted, (114 MB/114 MB)
+18:29:27.413 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pulling image layers:  0 pending,  9 downloaded,  9 extracted, (114 MB/114 MB)
+18:29:27.420 [docker-java-stream--1852279113] INFO tc.postgres:17-alpine -- Pull complete. 9 layers, pulled in 4s (downloaded 114 MB at 28 MB/s)
+18:29:27.420 [main] INFO tc.postgres:17-alpine -- Image postgres:17-alpine pull took PT5.537559992S
+18:29:27.424 [main] INFO tc.postgres:17-alpine -- Creating container for image: postgres:17-alpine
+18:29:27.438 [main] INFO tc.postgres:17-alpine -- Container postgres:17-alpine is starting: 7a29ee195872b0d14ac29371a5cd5956943908413631d0a68f3b3bdf09b4c5f5
+18:29:28.878 [main] INFO tc.postgres:17-alpine -- Container postgres:17-alpine started in PT1.453937343S
+18:29:28.879 [main] INFO tc.postgres:17-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/test?loggerLevel=OFF)
+{"@timestamp":"2026-12-24T18:29:29.374743897Z","log":{"level":"INFO","logger":"dev.threatapi.TokenSecurityTest"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Starting TokenSecurityTest using Java 21.0.13.1 with PID 2260 (started by runner in /home/runner/work/threatapi/threatapi/api)","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:29.382742551Z","log":{"level":"INFO","logger":"dev.threatapi.TokenSecurityTest"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"No active profile set, falling back to 1 default profile: \"default\"","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.111659951Z","log":{"level":"INFO","logger":"org.springframework.data.repository.config.RepositoryConfigurationDelegate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Bootstrapping Spring Data JPA repositories in DEFAULT mode.","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.149586949Z","log":{"level":"INFO","logger":"org.springframework.data.repository.config.RepositoryConfigurationDelegate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Finished Spring Data repository scanning in 29 ms. Found 1 JPA repository interface.","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.834214292Z","log":{"level":"INFO","logger":"org.springframework.boot.tomcat.TomcatWebServer"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Tomcat initialized with port 0 (http)","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.863983443Z","log":{"level":"INFO","logger":"org.apache.catalina.core.StandardService"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Starting service [Tomcat]","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.866499912Z","log":{"level":"INFO","logger":"org.apache.catalina.core.StandardEngine"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Starting Servlet engine: [Apache Tomcat/11.0.30]","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:30.912281272Z","log":{"level":"INFO","logger":"org.springframework.boot.web.context.servlet.WebApplicationContextInitializer"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Root WebApplicationContext: initialization completed in 1501 ms","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.332850328Z","log":{"level":"INFO","logger":"com.zaxxer.hikari.HikariDataSource"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HikariPool-1 - Starting...","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.516397314Z","log":{"level":"INFO","logger":"com.zaxxer.hikari.pool.HikariPool"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@40696fc6","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.518675122Z","log":{"level":"INFO","logger":"com.zaxxer.hikari.HikariDataSource"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HikariPool-1 - Start completed.","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.542168411Z","log":{"level":"INFO","logger":"org.flywaydb.core.FlywayExecutor"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Database: jdbc:postgresql://localhost:32769/test?loggerLevel=OFF (PostgreSQL 17.12)","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.599108388Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Schema history table \"public\".\"flyway_schema_history\" does not exist yet","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.603649284Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.command.DbValidate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Successfully validated 1 migration (execution time 00:00.017s)","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.618103889Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Creating Schema History table \"public\".\"flyway_schema_history\" ...","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.665255911Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.command.DbMigrate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Current version of schema \"public\": << Empty Schema >>","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.672986817Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.command.DbMigrate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Migrating schema \"public\" to version \"1 - create documents\"","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.702914804Z","log":{"level":"INFO","logger":"org.flywaydb.core.internal.command.DbMigrate"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Successfully applied 1 migration to schema \"public\", now at version v1 (execution time 00:00.013s)","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.788985350Z","log":{"level":"INFO","logger":"org.hibernate.orm.jpa"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HHH008540: Processing PersistenceUnitInfo [name: default]","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:31.828683061Z","log":{"level":"INFO","logger":"org.hibernate.orm.core"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HHH000001: Hibernate ORM core version 7.4.18.Final","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:32.195397720Z","log":{"level":"INFO","logger":"org.springframework.orm.jpa.persistenceunit.SpringPersistenceUnitInfo"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"No LoadTimeWeaver setup: ignoring JPA class transformer","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:32.285842147Z","log":{"level":"INFO","logger":"org.hibernate.orm.connections.pooling"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HHH10001005: Database info:\n\tDatabase JDBC URL [jdbc:postgresql://localhost:32769/test?loggerLevel=OFF]\n\tDatabase driver: PostgreSQL JDBC Driver\n\tDatabase dialect: PostgreSQLDialect\n\tDatabase version: 17.12\n\tDefault catalog/schema: test/public\n\tAutocommit mode: undefined/unknown\n\tIsolation level: READ_COMMITTED [default READ_COMMITTED]\n\tJDBC fetch size: none\n\tPool: DataSourceConnectionProvider\n\tMinimum pool size: undefined/unknown\n\tMaximum pool size: undefined/unknown","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:33.039811348Z","log":{"level":"INFO","logger":"org.hibernate.orm.core"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:33.076357064Z","log":{"level":"INFO","logger":"org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Initialized JPA EntityManagerFactory for persistence unit 'default'","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:33.147532668Z","log":{"level":"INFO","logger":"org.springframework.data.jpa.repository.query.QueryEnhancerFactories"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Hibernate is in classpath; If applicable, HQL parser will be used.","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:34.463577053Z","log":{"level":"INFO","logger":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Exposing 1 endpoint beneath base path '/actuator'","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:34.540963982Z","log":{"level":"INFO","logger":"org.springframework.boot.tomcat.TomcatWebServer"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Tomcat started on port 34931 (http) with context path '/'","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:34.552228374Z","log":{"level":"INFO","logger":"dev.threatapi.TokenSecurityTest"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Started TokenSecurityTest in 5.515 seconds (process running for 17.971)","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/runner/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+{"@timestamp":"2026-12-24T18:29:35.288198586Z","log":{"level":"INFO","logger":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-1"}},"service":{"name":"threatapi"},"message":"Initializing Spring DispatcherServlet 'dispatcherServlet'","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:35.289127193Z","log":{"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-1"}},"service":{"name":"threatapi"},"message":"Initializing Servlet 'dispatcherServlet'","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:35.291086589Z","log":{"level":"INFO","logger":"org.springframework.web.servlet.DispatcherServlet"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-1"}},"service":{"name":"threatapi"},"message":"Completed initialization in 1 ms","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.36 s -- in dev.threatapi.TokenSecurityTest
+[INFO] Running dev.threatapi.DocumentSecurityTest
+{"@timestamp":"2026-12-24T18:29:35.881504534Z","log":{"level":"INFO","logger":"org.springframework.test.context.support.AnnotationConfigContextLoaderUtils"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Could not detect default configuration classes for test class [dev.threatapi.DocumentSecurityTest]: DocumentSecurityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:35.882608390Z","log":{"level":"INFO","logger":"org.springframework.test.context.support.AnnotationConfigContextLoaderUtils"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Could not detect default configuration classes for test class [dev.threatapi.IntegrationTest]: IntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:35.884597828Z","log":{"level":"INFO","logger":"org.springframework.boot.test.context.SpringBootTestContextBootstrapper"},"process":{"pid":2260,"thread":{"name":"main"}},"service":{"name":"threatapi"},"message":"Found @SpringBootConfiguration dev.threatapi.ThreatApiApplication for test class dev.threatapi.DocumentSecurityTest","tags":["COMMONS-LOGGING"],"ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.063888209Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-1"}},"service":{"name":"threatapi"},"message":"audit","requestId":"8161fbc1-cb61-4c19-957d-c27c4a777698","actor":"alice-e9268785-74b3-42ae-b4a7-695501d8bb63","action":"create","documentId":"4002cb09-dac4-4a4f-92ea-f2b5fc1a871d","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.133160880Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-2"}},"service":{"name":"threatapi"},"message":"audit","requestId":"f656e08a-5e93-41c4-a0ff-7316ee3b9172","actor":"admin-18220ec2-31fe-4bfe-bb09-36ac714eb777","action":"GET /actuator/env","documentId":"null","outcome":"denied","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.144770925Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-3"}},"service":{"name":"threatapi"},"message":"audit","requestId":"acb0e68d-ed82-447d-ae58-3e31a77dda3b","actor":"admin-18220ec2-31fe-4bfe-bb09-36ac714eb777","action":"GET /anything","documentId":"null","outcome":"denied","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.182931462Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-4"}},"service":{"name":"threatapi"},"message":"audit","requestId":"e1cfaf9f-b89a-4e80-a440-5c21136ca471","actor":"alice-16d6125b-d387-4b87-8a9b-35b251966b19","action":"create","documentId":"0dee7b2b-e48d-43a7-a027-4e9c818a2eba","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.267040600Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-6"}},"service":{"name":"threatapi"},"message":"audit","requestId":"51bdcdb9-2a29-46fe-afd7-bd7293e2b51d","actor":"alice-92a3c35a-afa7-4aa1-a772-82a83d0f766e","action":"create","documentId":"75b2c548-94d1-42d8-a156-5d80a0b08968","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.289165559Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-7"}},"service":{"name":"threatapi"},"message":"audit","requestId":"fd86042e-1936-4638-a8a1-f14ccf1431cd","actor":"admin-cf39cfbd-3f97-4290-b8f0-d1ac95f9de47","action":"delete","documentId":"75b2c548-94d1-42d8-a156-5d80a0b08968","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.324413243Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-8"}},"service":{"name":"threatapi"},"message":"audit","requestId":"2122650b-271d-4099-a91f-6bd697596e66","actor":"alice-ea611dff-b62f-44f7-b78a-f002c34b9325","action":"create","documentId":"1b90e2ed-a8b1-4437-a61b-17234c6c85da","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.331704242Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-9"}},"service":{"name":"threatapi"},"message":"audit","requestId":"18a2fafd-b875-470a-88c5-ca2f27ec134b","actor":"alice-ea611dff-b62f-44f7-b78a-f002c34b9325","action":"DELETE /api/documents/1b90e2ed-a8b1-4437-a61b-17234c6c85da","documentId":"null","outcome":"denied","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.430324304Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-2"}},"service":{"name":"threatapi"},"message":"audit","requestId":"6060a372-e1c6-4326-a44d-acad07a08463","actor":"alice-e9571de2-b062-4bca-b38a-bd832b8db53e","action":"create","documentId":"f7133391-bdae-40c0-85b0-85809de22433","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.462553571Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-4"}},"service":{"name":"threatapi"},"message":"audit","requestId":"18205d79-9a3f-4355-ae45-a18c3d02efb6","actor":"alice-0d8690c9-2641-4c90-a4c5-91fdccfb469d","action":"create","documentId":"6e05eb74-0fc6-4a29-bbdf-303ddc07d4ce","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.499886927Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-6"}},"service":{"name":"threatapi"},"message":"audit","requestId":"be1a99bd-3c5d-4a8c-9bc0-c631e6b0d5b5","actor":"alice-25a26aa7-a445-4d36-9c63-a8fab60beefa","action":"create","documentId":"a377a084-4322-4e0c-803a-17848e3c5837","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.542653113Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-9"}},"service":{"name":"threatapi"},"message":"audit","requestId":"4daf0e5d-89c2-432a-9df6-4f68e9fc99c7","actor":"alice-471c8d1f-f65f-4c14-a9ce-411e7db99158","action":"create","documentId":"cc6a87b4-9d59-4225-980f-1ae627221d22","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.576620592Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-10"}},"service":{"name":"threatapi"},"message":"audit","requestId":"c46984bc-feb2-44d3-9e55-fd5aa974e7c8","actor":"bob-3e87b34c-ae2f-41d1-a8f5-110fcafddf4a","action":"create","documentId":"b09078a7-559a-4efa-8519-39213bc26783","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.615221952Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-4"}},"service":{"name":"threatapi"},"message":"audit","requestId":"ca3db93e-496d-40a1-9cac-b72144dc2ce3","actor":"alice-054b2903-770d-43c8-b117-7cbce4eacc2b","action":"create","documentId":"2bb6ea0d-f8b4-4f00-b3dd-9810ce8f320e","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.624241753Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-5"}},"service":{"name":"threatapi"},"message":"audit","requestId":"a1d7a3c5-5080-4bd2-ba2f-9f535011f1e5","actor":"admin-dc7b5604-9ce3-47d2-848a-843b5158b615","action":"delete","documentId":"2bb6ea0d-f8b4-4f00-b3dd-9810ce8f320e","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.655409319Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-7"}},"service":{"name":"threatapi"},"message":"audit","requestId":"9509d3ad-489c-4134-a4ad-2004dcd87df0","actor":"alice-89dd07ec-c502-4d48-82f7-5530af2e6db7","action":"create","documentId":"28ee3f5c-2970-4afa-9711-c299e1b7b67a","outcome":"success","ecs":{"version":"8.11"}}
+{"@timestamp":"2026-12-24T18:29:36.660819627Z","log":{"level":"INFO","logger":"audit"},"process":{"pid":2260,"thread":{"name":"http-nio-auto-1-exec-8"}},"service":{"name":"threatapi"},"message":"audit","requestId":"1118a7ec-f5ef-4edf-ab02-8bd2bd12a707","actor":"alice-89dd07ec-c502-4d48-82f7-5530af2e6db7","action":"DELETE /api/documents/28ee3f5c-2970-4afa-9711-c299e1b7b67a","documentId":"null","outcome":"denied","ecs":{"version":"8.11"}}
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.806 s <<< FAILURE! -- in dev.threatapi.DocumentSecurityTest
+[ERROR] dev.threatapi.DocumentSecurityTest.otherUserCannotRead -- Time elapsed: 0.074 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 404
+ but was: 200
+	at dev.threatapi.DocumentSecurityTest.otherUserCannotRead(DocumentSecurityTest.java:64)
+
+[ERROR] dev.threatapi.DocumentSecurityTest.adminCannotRead -- Time elapsed: 0.024 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 404
+ but was: 200
+	at dev.threatapi.DocumentSecurityTest.adminCannotRead(DocumentSecurityTest.java:71)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DocumentSecurityTest.adminCannotRead:71 
+expected: 404
+ but was: 200
+[ERROR]   DocumentSecurityTest.otherUserCannotRead:64 
+expected: 404
+ but was: 200
+[INFO] 
+[ERROR] Tests run: 24, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  33.244 s
+[INFO] Finished at: 2026-12-24T18:29:37Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project api: There are test failures.
+[ERROR] 
+[ERROR] See /home/runner/work/threatapi/threatapi/api/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+##[error]Process completed with exit code 1.
+##[group]Run mkdir -p reports
+^[[36;1mmkdir -p reports^[[0m
+^[[36;1msemgrep scan --metrics=off --error --json-output=reports/semgrep.json \^[[0m
+^[[36;1m  --config .semgrep/rules \^[[0m
+^[[36;1m  --config "$RUNNER_TEMP/rules/java/lang/security" \^[[0m
+^[[36;1m  --config "$RUNNER_TEMP/rules/java/spring/security" \^[[0m
+^[[36;1m  --config "$RUNNER_TEMP/rules/yaml/github-actions/security" \^[[0m
+^[[36;1m  --config "$RUNNER_TEMP/rules/dockerfile/security" \^[[0m
+^[[36;1m  api/src/main api/Dockerfile .github/workflows^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  TRIVY_VERSION: 0.77.0
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+  CONFTEST_VERSION: 0.71.1
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+  SEMGREP_RULES_SHA: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+##[endgroup]
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 16 files tracked by git with 123 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin   Rules                                                                   
+ ─────────────────────────────        ────────────────                                                                  
+  <multilang>       1      16          Custom     123                                                                   
+  java             94      10                                                                                           
+  yaml             15       4                                                                                           
+  dockerfile        7       1                                                                                           
+                                                                                                                        
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                                                                  
+    api/src/main/java/dev/threatapi/documents/DocumentService.java
+   ❯❯❱ semgrep.rules.unscoped-document-lookup
+          ❰❰ Blocking ❱❱
+          `findById` reads documents without checking who owns them, so any user could read another user's   
+          document (threat T07). Use findByIdAndOwnerId or findByOwnerId and pass the subject of the caller's
+          token.                                                                                             
+                                                                                                             
+           27┆ return documents.findById(id);
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 116
+ • Targets scanned: 16
+ • Parsed lines: ~100.0%
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 116 rules on 16 files: 1 finding.
+##[error]Process completed with exit code 1.
