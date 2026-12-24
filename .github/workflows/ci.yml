@@ -88,7 +88,7 @@ jobs:
           tar xzf trivy.tar.gz -C bin trivy
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Look for leaked secrets (T08)
-        run: trivy fs --scanners secret --exit-code 1 .
+        run: trivy fs --offline-scan --scanners secret --exit-code 1 .
       - name: Build the image
         run: docker build -t threatapi:ci api
       - name: Save the full report
