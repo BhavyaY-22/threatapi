@@ -1,0 +1,25 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+.venv
+
+# Java
+target/
+build/
+.gradle/
+*.class
+
+# Editors
+.idea/
+.vscode/
+.DS_Store

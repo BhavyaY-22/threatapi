@@ -1,0 +1,2 @@
+alert_email     = "you@example.com"
+oidc_sub_prefix = "repo:OWNER@12345678/REPO@1234567890"

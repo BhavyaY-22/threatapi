@@ -1,0 +1,70 @@
+# Proves keyless AWS login works, and that a pull request cannot get deploy rights.
+# Uses only tools already on the runner, so there is no third-party action to trust.
+name: oidc-smoke
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  login:
+    # Pull requests from forks get no token, so skip them.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    env:
+      AWS_REGION: eu-north-1
+      PLAN_ROLE_ARN: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+      DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+    steps:
+      - name: Check which roles this job can use
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$PLAN_ROLE_ARN" || -z "$DEPLOY_ROLE_ARN" ]]; then
+            echo "::error::Role secrets are missing. See README step 6."
+            exit 1
+          fi
+
+          token_file="$(mktemp)"
+          err_file="$(mktemp)"
+          trap 'rm -f "$token_file" "$err_file"' EXIT
+
+          curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
+            | jq -r .value > "$token_file"
+
+          # Prints "yes" or "no". Any failure other than a refusal stops the job.
+          can_assume() {
+            if AWS_ROLE_ARN="$1" AWS_WEB_IDENTITY_TOKEN_FILE="$token_file" \
+              aws sts get-caller-identity > /dev/null 2> "$err_file"; then
+              echo yes
+            elif grep -q AccessDenied "$err_file"; then
+              echo no
+            else
+              cat "$err_file" >&2
+              return 1
+            fi
+          }
+
+          plan="$(can_assume "$PLAN_ROLE_ARN")"
+          deploy="$(can_assume "$DEPLOY_ROLE_ARN")"
+          echo "plan role: $plan, deploy role: $deploy"
+
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            expected="yes no"
+          else
+            expected="no yes"
+          fi
+
+          if [[ "$plan $deploy" != "$expected" ]]; then
+            echo "::error::Expected plan/deploy = $expected. Check oidc_sub_prefix."
+            exit 1
+          fi
+          echo "Access is exactly as intended."
