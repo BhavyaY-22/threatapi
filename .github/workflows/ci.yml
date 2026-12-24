@@ -1,0 +1,136 @@
+# Every pull request must pass all four jobs before it can be merged.
+#
+# T04, protecting the pipeline itself:
+#   - actions are pinned to a commit SHA
+#   - Python tools are installed from lock files with hashes
+#   - binaries are checked against a SHA-256 written in this file
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY_VERSION: 0.77.0
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+  CONFTEST_VERSION: 0.71.1
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+  # Public Semgrep rules at a fixed commit, so results only change when we choose.
+  SEMGREP_RULES_SHA: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the security tests
+        run: JAVA_HOME="$JAVA_HOME_21_X64" mvn -B -ntp -f api/pom.xml verify
+
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Semgrep
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes -r .github/requirements/semgrep.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Fetch public rules
+        run: |
+          git init -q "$RUNNER_TEMP/rules"
+          git -C "$RUNNER_TEMP/rules" fetch -q --depth 1 https://github.com/semgrep/semgrep-rules "$SEMGREP_RULES_SHA"
+          git -C "$RUNNER_TEMP/rules" checkout -q FETCH_HEAD
+      - name: Test our own rules
+        run: semgrep scan --metrics=off --test .semgrep/rules
+      - name: Scan the code
+        run: |
+          mkdir -p reports
+          semgrep scan --metrics=off --error --json-output=reports/semgrep.json \
+            --config .semgrep/rules \
+            --config "$RUNNER_TEMP/rules/java/lang/security" \
+            --config "$RUNNER_TEMP/rules/java/spring/security" \
+            --config "$RUNNER_TEMP/rules/yaml/github-actions/security" \
+            --config "$RUNNER_TEMP/rules/dockerfile/security" \
+            api/src/main api/Dockerfile .github/workflows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: semgrep-report
+          path: reports/
+
+  trivy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Trivy
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" reports
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "$TRIVY_SHA256  trivy.tar.gz" | sha256sum -c
+          tar xzf trivy.tar.gz -C bin trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Look for leaked secrets (T08)
+        run: trivy fs --offline-scan --scanners secret --exit-code 1 .
+      - name: Build the image
+        run: docker build -t threatapi:ci api
+      - name: Save the full report
+        run: trivy image --scanners vuln,secret --format json --output reports/trivy.json threatapi:ci
+      - name: Block fixable high and critical vulnerabilities
+        run: trivy image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 threatapi:ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: trivy-report
+          path: reports/
+
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Checkov and Conftest
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" reports
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes -r .github/requirements/checkov.txt
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o conftest.tar.gz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "$CONFTEST_SHA256  conftest.tar.gz" | sha256sum -c
+          tar xzf conftest.tar.gz -C bin conftest
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Test our own policies
+        run: conftest verify --policy policy
+      - name: Conftest, workflows
+        run: conftest test --policy policy --namespace workflows .github/workflows/*.yml
+      - name: Conftest, Dockerfile
+        run: conftest test --policy policy --namespace images --parser dockerfile api/Dockerfile
+      - name: Checkov
+        run: |
+          checkov -d . --framework terraform dockerfile github_actions --quiet --compact \
+            -o cli -o json --output-file-path console,reports/checkov.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: checkov-report
+          path: reports/

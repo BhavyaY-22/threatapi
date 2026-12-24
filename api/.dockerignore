@@ -1,0 +1,5 @@
+# Send only what the build needs, so nothing private can end up in a layer.
+*
+!pom.xml
+!src
+src/test

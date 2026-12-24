@@ -1,0 +1,47 @@
+# T07: broken object-level authorization (IDOR).
+# Generic scanners cannot know that documents belong to users. These rules
+# encode that project knowledge.
+rules:
+  - id: unscoped-document-lookup
+    languages: [java]
+    severity: ERROR
+    message: >-
+      `$METHOD` reads documents without checking who owns them, so any user could
+      read another user's document (threat T07). Use findByIdAndOwnerId or
+      findByOwnerId and pass the subject of the caller's token.
+    metadata:
+      cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
+      owasp: "API1:2023 Broken Object Level Authorization"
+      threat: T07
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: (DocumentRepository $REPO).$METHOD(...)
+              - pattern: (DocumentRepository $REPO)::$METHOD
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(findById|findAll|findAllById|findOne|findBy|getReferenceById|getById|getOne|existsById)$
+      - patterns:
+          - pattern: (EntityManager $EM).$METHOD(Document.class, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(find|getReference)$
+
+  - id: document-query-without-owner
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Repository method `$METHOD` reads documents but does not filter by owner
+      (threat T07). Add OwnerId to the method name and take the owner as a parameter.
+    metadata:
+      cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
+      owasp: "API1:2023 Broken Object Level Authorization"
+      threat: T07
+    patterns:
+      - pattern-inside: |
+          interface $REPO extends JpaRepository<Document, $KEY> { ... }
+      - pattern: $TYPE $METHOD(...);
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(find|read|get|query|search|stream|exists|count)(?!.*OwnerId)
+      - focus-metavariable: $METHOD
