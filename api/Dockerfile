@@ -10,6 +10,8 @@ RUN mvn -B -q -DskipTests package && mv target/api-*.jar target/app.jar
 
 # Only the Java runtime and our jar: no compiler, no Maven, no source code.
 FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+# The pinned base image is fixed in time, so add security updates released since then.
+RUN apk upgrade --no-cache
 RUN addgroup -S -g 10001 app && adduser -S -D -H -u 10001 -G app app
 WORKDIR /app
 COPY --from=build /build/target/app.jar app.jar
