@@ -1,0 +1,2 @@
+push: plan role: no, deploy role: yes
+pull_request: plan role: yes, deploy role: no
