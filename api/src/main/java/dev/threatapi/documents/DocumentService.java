@@ -24,7 +24,7 @@ public class DocumentService {
 
     @Transactional(readOnly = true)
     public Optional<Document> read(UUID id, String ownerId) {
-        return documents.findById(id);
+        return documents.findByIdAndOwnerId(id, ownerId);
     }
 
     @Transactional(readOnly = true)
