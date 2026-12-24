@@ -1,0 +1,32 @@
+# No secrets and no defaults for them: a missing value stops the app at startup.
+spring:
+  application:
+    name: threatapi
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  security:
+    issuer: ${OIDC_ISSUER}
+    jwk-set-uri: ${OIDC_ISSUER}/protocol/openid-connect/certs
+    audience: threatapi
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  structured:
+    format:
+      console: ecs         # JSON lines, ready for CloudWatch

@@ -1,0 +1,8 @@
+# Used only with the "local" profile. DB_PASSWORD comes from the git-ignored .env file.
+spring:
+  config:
+    import: "file:../.env[.properties]"
+
+DB_URL: jdbc:postgresql://localhost:5433/threatapi
+DB_USER: threatapi
+OIDC_ISSUER: http://localhost:8081/realms/threatapi

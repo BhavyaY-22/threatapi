@@ -1,0 +1,8 @@
+Alice created document 3c811bc6-a927-401f-9868-4d4eb908e609
+PASS  401  T01  no token
+PASS  200  T07  Alice reads her own document
+PASS  404  T07  Bob tries to read it
+PASS  404  T07  the admin tries to read it
+PASS  403  T11  Bob tries to delete it
+PASS  400  T10  asking for 1000 documents
+PASS  204  T11  the admin deletes it
