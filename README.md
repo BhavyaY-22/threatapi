@@ -1,100 +1,83 @@
 # Threat-modelled cloud API
 
-Work in progress. Setup steps below; the project write-up replaces this later.
+[![ci](https://github.com/BhavyaY-22/threatapi/actions/workflows/ci.yml/badge.svg)](https://github.com/BhavyaY-22/threatapi/actions/workflows/ci.yml)
 
-Commands are for macOS, Linux or WSL. Run them from the repo root.
+A small document API where every security control answers a named threat, and
+every claim links to evidence.
 
-## 1. Install the tools
+I started with a [threat model](docs/threat-model.md), built the controls it
+asked for, deployed the system to AWS, attacked it through its public address,
+and destroyed it again to save cost.
 
-macOS:
+## Start here
 
-    brew install gh awscli jq semgrep trivy checkov conftest
-    brew install hashicorp/tap/terraform
-    brew install --cask temurin@21 docker-desktop
+| If you have | Read |
+|---|---|
+| 2 minutes | [One line that would have leaked every document](docs/writeup-idor.md): a bug I planted, and how the pipeline blocked it |
+| 5 minutes | [Threat model](docs/threat-model.md): 13 threats, their controls and proof, and the risks I accepted |
+| 10 minutes | [The pull request](https://github.com/BhavyaY-22/threatapi/pull/5) with the failing and passing runs |
 
-Then check everything, including that Docker is running:
+## Results
 
-    bash scripts/check-tools.sh
+- **Live system:** [23 of 23 checks passed](evidence/live-check.txt) against the
+  deployed system, including stolen document IDs, forged tokens, path tricks,
+  caching and password guessing.
+- **Planted vulnerability:** the public Semgrep rules for Java reported nothing.
+  My [custom rule](.semgrep/rules/unscoped-document-access.yaml) found the exact
+  line, and the merge was blocked.
+- **A real finding:** the pipeline also blocked my own container image, because of
+  [19 high-severity findings](evidence/trivy-base-image-before.txt) in its base
+  packages. I fixed the cause instead of suppressing them.
 
-## 2. Secure the AWS account
+## Architecture
 
-In the AWS console:
+```mermaid
+flowchart LR
+    user([User]) -->|HTTPS| cf["CloudFront<br/>allow list, private data never cached"]
+    cf -->|private link| alb["Internal load balancer"]
+    alb --> api["Document API<br/>Spring Boot"]
+    alb --> kc["Keycloak<br/>login"]
+    api --> db1[("API database")]
+    kc --> db2[("Keycloak database")]
+```
 
-1. Turn on MFA for the root user. Do not create root access keys.
-2. Create an IAM user `admin-you` with console access, the
-   `AdministratorAccess` policy and its own MFA. Do not create access keys.
-3. Sign out of root and use `admin-you` from now on.
+Runs on ECS Fargate and RDS Postgres, all defined in Terraform. The threat model
+has the detailed data-flow diagram with trust boundaries.
 
-If you are on the AWS Free plan, do not set up AWS Organizations.
+## Decisions I can defend
 
-## 3. Create the repo
+| Decision | Reason |
+|---|---|
+| Another user's document returns 404, not 403 | A 403 would confirm that it exists |
+| Admins can delete documents but not read them | A stolen admin account exposes less |
+| The load balancer has no public address | Nobody can bypass CloudFront |
+| Two databases | A compromised API cannot reach the user accounts |
+| The API's code has an AWS role without permissions | A compromised container gains nothing in AWS |
+| No AWS keys in GitHub | Pull requests get a read-only role, only `main` can deploy |
 
-    git init -b main
-    git add .
-    git status
-    git commit -m "Bootstrap: state bucket, budget, keyless GitHub login"
-    gh auth login
-    gh repo create threatapi --public --source=. --remote=origin
+## Pipeline
 
-`git status` must not list any `.tfvars` or `.tfstate` files.
+| Check | Blocks a merge when |
+|---|---|
+| Tests | One of 24 security tests fails, each named after its threat |
+| Semgrep | A document is read without an owner check, or a public rule matches |
+| Trivy | A secret is committed, or the API image has a fixable high or critical vulnerability |
+| Checkov | Terraform, Dockerfiles or workflows break a rule without a written reason |
+| Conftest | [My own policies](policy) fail: public databases, wildcard permissions, cached private paths, unpinned actions or images |
 
-Do not push yet. The first push runs the login test, which needs steps 4-6.
+## Known limits
 
-## 4. Get the repo's OIDC subject prefix
+This is a demo with made-up data. It has no web application firewall, one
+database zone, and plain HTTP on the private links inside AWS. The threat model
+lists every accepted risk and what production would do instead.
 
-    gh api repos/{owner}/{repo}/actions/oidc/customization/sub --jq .sub_claim_prefix
+## Repository
 
-New repos include numeric IDs: `repo:OWNER@123/REPO@456`. Copy the whole value:
-
-    cp bootstrap/terraform.tfvars.example bootstrap/terraform.tfvars
-
-Then edit `bootstrap/terraform.tfvars` with your email and that prefix.
-
-## 5. Run the bootstrap
-
-Sign in through the browser (needs a current AWS CLI v2), then hand the
-temporary credentials to Terraform:
-
-    aws login
-    eval "$(aws configure export-credentials --format env)"
-    export AWS_REGION=eu-central-1
-    aws sts get-caller-identity
-
-That should show `admin-you`, not root. Then:
-
-    cd bootstrap
-    terraform init
-    terraform validate
-    terraform plan -out=bootstrap.tfplan
-    terraform apply bootstrap.tfplan
-    cd ..
-
-Read the plan before applying: it should only add, never change or destroy.
-Keep `bootstrap/terraform.tfstate`; it is local and git-ignored.
-
-## 6. Connect GitHub
-
-    terraform -chdir=bootstrap output -raw plan_role_arn   | gh secret set AWS_PLAN_ROLE_ARN
-    terraform -chdir=bootstrap output -raw deploy_role_arn | gh secret set AWS_DEPLOY_ROLE_ARN
-
-    git add bootstrap/.terraform.lock.hcl
-    git commit -m "Lock provider versions"
-    git push -u origin main
-    gh api -X POST repos/{owner}/{repo}/rulesets --input .github/ruleset.json
-
-If the push is refused over the workflow file, run `gh auth refresh -s workflow`
-and push again.
-
-## 7. Prove it works
-
-The push to main should pass with `plan role: no, deploy role: yes`.
-Then open a pull request:
-
-    git switch -c test/oidc
-    git commit --allow-empty -m "Test pull request login"
-    git push -u origin test/oidc
-    gh pr create --fill
-    gh pr checks --watch
-
-This run should pass with `plan role: yes, deploy role: no`.
-Screenshot both runs for `/evidence`.
+| Folder | Content |
+|---|---|
+| `api` | Spring Boot API and security tests ([run it locally](api/README.md)) |
+| `keycloak` | Login realms and image |
+| `infra` | Terraform for the application |
+| `bootstrap` | Terraform for the state bucket, GitHub roles and image registries |
+| `policy`, `.semgrep` | My policies and rules, with their own tests |
+| `evidence` | Output saved from real runs |
