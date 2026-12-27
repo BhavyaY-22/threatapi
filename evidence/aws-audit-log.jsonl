@@ -1,0 +1,3 @@
+{"actor":"3153ad77-d8c9-46a4-acd9-12d863c349fc","action":"create","documentId":"667bbfd3-e20f-488b-a75b-0190602a66b7","outcome":"success","requestId":"c003682f-9ff8-4cbb-b928-74f6f8be4e7e"}
+{"actor":"7ca63126-e016-41b8-8736-85cd4cfd6bc5","action":"DELETE /api/documents/667bbfd3-e20f-488b-a75b-0190602a66b7","documentId":"null","outcome":"denied","requestId":"5318c861-03db-4534-931e-5feb998b28b5"}
+{"actor":"c720d79a-aaa2-4403-bbe5-234d2a28febb","action":"delete","documentId":"667bbfd3-e20f-488b-a75b-0190602a66b7","outcome":"success","requestId":"e2c1ebf5-9823-4255-9f37-eda062eda697"}

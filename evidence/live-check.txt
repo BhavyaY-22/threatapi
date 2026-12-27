@@ -1,0 +1,38 @@
+Target: https://d3pnbgi66pjp0s.cloudfront.net
+Alice created document 667bbfd3-e20f-488b-a75b-0190602a66b7
+
+Identity and access
+PASS  401  T01  no token
+PASS  401  T01  a token with a changed signature
+PASS  200  T07  Alice reads her own document
+PASS  404  T07  Bob tries to read it
+PASS  404  T07  the admin tries to read it
+PASS  403  T11  Bob tries to delete it
+PASS  400  T10  asking for 1000 documents
+
+Blocked at the edge
+PASS  404  T02  Keycloak admin console
+PASS  404  T02  Keycloak master realm
+PASS  404  T02  master realm through a path trick
+PASS  404  T02  the same trick, encoded
+PASS  404  T02  health endpoint
+
+Password login shortcut
+PASS  400  T02  direct password login is switched off
+PASS  400  T02  also for Keycloak's built-in client
+
+Caching
+PASS  miss T13  Alice, request 1, not served from cache
+PASS  miss T13  Alice, request 2, not served from cache
+PASS  miss T13  Alice, request 3, not served from cache
+PASS  404  T13  Bob asks for the same address right after
+PASS  401  T13  nobody asks for the same address
+PASS  yes  T13  response says Cache-Control: no-store
+
+Transport
+PASS  403  T01  plain HTTP is refused, not redirected
+
+Password guessing (locks Bob out for about a minute)
+PASS  yes  T02  the correct password is refused during lockout
+
+PASS  204  T11  the admin deletes the document
