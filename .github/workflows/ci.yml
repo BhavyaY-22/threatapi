@@ -184,7 +184,7 @@ jobs:
         # No refresh: this role is not allowed to read secret values (T08).
         run: |
           terraform -chdir=infra validate
-          terraform -chdir=infra plan -input=false -lock=false -refresh=false -out=tfplan > plan.txt
+          terraform -chdir=infra plan -no-color -input=false -lock=false -refresh=false -out=tfplan > plan.txt
           terraform -chdir=infra show -json tfplan > plan.json
           grep -E '^(Plan:|No changes)' plan.txt
       - name: Conftest, Terraform plan
