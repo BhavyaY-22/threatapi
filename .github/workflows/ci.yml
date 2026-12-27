@@ -1,4 +1,4 @@
-# Every pull request must pass all four jobs before it can be merged.
+# Every pull request must pass all jobs before it can be merged.
 #
 # T04, protecting the pipeline itself:
 #   - actions are pinned to a commit SHA
@@ -65,7 +65,7 @@ jobs:
             --config "$RUNNER_TEMP/rules/java/spring/security" \
             --config "$RUNNER_TEMP/rules/yaml/github-actions/security" \
             --config "$RUNNER_TEMP/rules/dockerfile/security" \
-            api/src/main api/Dockerfile .github/workflows
+            api/src/main api/Dockerfile keycloak/Dockerfile .github/workflows
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -95,6 +95,13 @@ jobs:
         run: trivy image --scanners vuln,secret --format json --output reports/trivy.json threatapi:ci
       - name: Block fixable high and critical vulnerabilities
         run: trivy image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 threatapi:ci
+      # Keycloak's libraries can only be fixed by a new Keycloak release, so this
+      # reports without blocking (accepted risk A8).
+      - name: Report on the Keycloak image
+        run: |
+          docker build -t keycloak:ci keycloak
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed keycloak:ci
+          trivy image --scanners vuln --format json --output reports/trivy-keycloak.json keycloak:ci
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -123,8 +130,8 @@ jobs:
         run: conftest verify --policy policy
       - name: Conftest, workflows
         run: conftest test --policy policy --namespace workflows .github/workflows/*.yml
-      - name: Conftest, Dockerfile
-        run: conftest test --policy policy --namespace images --parser dockerfile api/Dockerfile
+      - name: Conftest, Dockerfiles
+        run: conftest test --policy policy --namespace images --parser dockerfile api/Dockerfile keycloak/Dockerfile
       - name: Checkov
         run: |
           checkov -d . --framework terraform dockerfile github_actions --quiet --compact \
@@ -134,3 +141,51 @@ jobs:
         with:
           name: checkov-report
           path: reports/
+
+  # Shows what the change would do in AWS, using the read-only role.
+  plan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # Placeholders: real digests exist only once images are built from main.
+      TF_VAR_api_image: placeholder@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      TF_VAR_keycloak_image: placeholder@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Install Conftest
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o conftest.tar.gz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "$CONFTEST_SHA256  conftest.tar.gz" | sha256sum -c
+          tar xzf conftest.tar.gz -C bin conftest
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Connect to the Terraform state
+        run: |
+          account="$(aws sts get-caller-identity --query Account --output text)"
+          terraform -chdir=infra init -input=false -lockfile=readonly \
+            -backend-config="bucket=threatapi-tfstate-$account"
+      - name: Plan
+        # No refresh: this role is not allowed to read secret values (T08).
+        run: |
+          terraform -chdir=infra validate
+          terraform -chdir=infra plan -no-color -input=false -lock=false -refresh=false -out=tfplan > plan.txt
+          terraform -chdir=infra show -json tfplan > plan.json
+          grep -E '^(Plan:|No changes)' plan.txt
+      - name: Conftest, Terraform plan
+        run: conftest test --policy policy --namespace infra plan.json

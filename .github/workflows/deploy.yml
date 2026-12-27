@@ -1,0 +1,79 @@
+# Started by hand: Actions > deploy > Run workflow, or "gh workflow run".
+# AWS accepts the deploy role only from the main branch, so only reviewed and
+# tested code can be deployed (T05).
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  CONFTEST_VERSION: 0.71.1
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+  TF_VAR_api_image: placeholder@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  TF_VAR_keycloak_image: placeholder@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Connect to the Terraform state
+        run: |
+          account="$(aws sts get-caller-identity --query Account --output text)"
+          terraform -chdir=infra init -input=false -lockfile=readonly \
+            -backend-config="bucket=threatapi-tfstate-$account"
+
+      - name: Build and push the images
+        env:
+          TAG: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          account="$(aws sts get-caller-identity --query Account --output text)"
+          registry="$account.dkr.ecr.eu-north-1.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          for service in api keycloak; do
+            image="$registry/threatapi/$service"
+            docker build -t "$image:$TAG" "$service"
+            docker push -q "$image:$TAG"
+            digest="$(aws ecr describe-images --repository-name "threatapi/$service" \
+              --image-ids "imageTag=$TAG" --query 'imageDetails[0].imageDigest' --output text)"
+            echo "TF_VAR_${service}_image=$image@$digest" >> "$GITHUB_ENV"
+          done
+
+      - name: Install Conftest
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o conftest.tar.gz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "$CONFTEST_SHA256  conftest.tar.gz" | sha256sum -c
+          tar xzf conftest.tar.gz -C bin conftest
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Plan, check, apply
+        run: |
+          terraform -chdir=infra plan -input=false -out=tfplan
+          terraform -chdir=infra show -json tfplan > plan.json
+          conftest test --policy policy --namespace infra plan.json
+          terraform -chdir=infra apply -input=false tfplan
+          echo "Deployed to $(terraform -chdir=infra output -raw public_url)" | tee -a "$GITHUB_STEP_SUMMARY"

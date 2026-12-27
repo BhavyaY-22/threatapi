@@ -250,6 +250,7 @@ data "aws_iam_policy_document" "deploy" {
         "ecs.amazonaws.com",
         "elasticloadbalancing.amazonaws.com",
         "rds.amazonaws.com",
+        "vpcorigin.cloudfront.amazonaws.com",
       ]
     }
   }
